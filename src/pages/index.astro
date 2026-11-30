@@ -1,0 +1,80 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import AsciiFog from '../components/AsciiFog.astro';
+import IndexMap from '../components/IndexMap.astro';
+import { categories } from '../data/site';
+
+const posts = await getCollection('posts', (p) => !p.data.draft);
+const cveHref = '/posts/continue-cve/';
+const shapes: Record<string, string> = { dev: 'cube', ctf: 'octa', bugbounty: 'star', docs: 'icosa', paper: 'net', cert: 'prism' };
+const items = [
+  ...categories.map((c) => ({
+    href: `/category/${c.slug}/`, name: c.name, shape: shapes[c.slug],
+    count: posts.filter((p) => p.data.category === c.slug).length,
+  })),
+];
+---
+<Base overHero hideBrand>
+  <section class="hero">
+    <AsciiFog />
+    <div class="hero-in">
+      <h1 class="mark"><span>Quokka's</span><span class="n">Nest</span></h1>
+      <div class="who">
+        <p class="name"><a href="/about/">신유진</a></p>
+        <p>이화여자대학교 사이버보안학과</p>
+        <p class="focus">정보보안 연구, 취약점 분석, CTF, AI 프로젝트</p>
+        <p class="rec"><a href={cveHref}>AI CVE 5건</a><a href="/posts/agentic-coding-trust-boundary/">논문 1편 집필</a></p>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <IndexMap items={items} />
+  </main>
+</Base>
+
+<style>
+  .hero { position: relative; height: 86svh; min-height: 600px; max-height: 1000px; overflow: hidden; color: var(--lime); }
+  .hero::after {
+    content: ''; position: absolute; inset: auto 0 0; height: 22%; pointer-events: none;
+    background: linear-gradient(to bottom, transparent, var(--abyss));
+  }
+  .hero-in {
+    position: absolute; z-index: 1; inset: auto 0 7vh; padding-inline: var(--gutter);
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24px 48px;
+    pointer-events: none;
+  }
+  .mark {
+    margin: 0; font-family: var(--serif-en); font-style: italic; font-weight: 400;
+    font-size: clamp(64px, 10.5vw, 164px); line-height: .82; letter-spacing: -.02em;
+    display: grid; text-shadow: 0 0 40px rgba(22,41,45,.9);
+  }
+  .mark .n { padding-left: 1.35em; }
+  .mark span, .who { animation: rise 1.6s cubic-bezier(.2,.7,.2,1) both; }
+  .mark .n { animation-delay: .25s; }
+  .who { animation-delay: .6s; }
+  @keyframes rise { from { opacity: 0; filter: blur(14px); transform: translateY(.12em); } }
+
+  .who {
+    pointer-events: auto; color: var(--fog); font-size: 15px; line-height: 1.7;
+    padding: 4px 6px .4em; text-shadow: 0 0 18px rgba(22,41,45,.95);
+    background: rgba(22,41,45,.72); box-shadow: 0 0 36px 28px rgba(22,41,45,.72); border-radius: 30px;
+  }
+  .who p { margin: 0; }
+  .who .name { font-family: 'IBM Plex Sans KR', var(--sans); font-weight: 600; font-size: 28px; letter-spacing: -.01em; color: var(--lime); line-height: 1.3; margin-bottom: 4px; }
+  .who .focus { color: var(--sea); }
+  .who .rec { display: flex; gap: 18px; margin-top: 12px; }
+  .who .rec a { color: var(--lime); text-decoration-color: rgba(228,232,191,.35); }
+  .who .rec a:hover { text-decoration-color: currentColor; }
+  .who .name a { color: inherit; text-decoration: none; border-bottom: 1px solid rgba(228,232,191,.3); }
+  .who .name a:hover { border-bottom-color: currentColor; }
+
+  main { margin-top: -40px; position: relative; }
+  @media (max-width: 760px) {
+    .hero { height: 92svh; }
+    .hero-in { grid-template-columns: 1fr; bottom: 5vh; }
+    .who { font-size: 14px; }
+    .who .name { font-size: 24px; }
+  }
+</style>

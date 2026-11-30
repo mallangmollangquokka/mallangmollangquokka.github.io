@@ -1,0 +1,298 @@
+---
+// The index: each category is a slowly turning wireframe solid made of dust and dotted edges,
+// framed by a thin box (like a tracked object) and tied to the others with dotted lines.
+// More posts → denser dust. Without JS the links fall back to a plain list.
+interface Item { href: string; name: string; count: number | null; shape: string }
+interface Props { items: Item[] }
+const { items } = Astro.props;
+---
+<section class="map" data-map aria-label="카테고리">
+  <canvas aria-hidden="true"></canvas>
+  <ul>
+    {items.map((it, i) => (
+      <li>
+        <a href={it.href} data-i={i} data-shape={it.shape} data-count={it.count ?? 0}>
+          <span class="name">{it.name}{it.count !== null && <span class="count">{it.count}편</span>}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .map { position: relative; margin-inline: auto; max-width: 1240px; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+  ul { list-style: none; margin: 0; padding: 0 var(--gutter); display: grid; gap: 10px; }
+  a { color: var(--fog); text-decoration: none; display: flex; gap: 12px; align-items: baseline; }
+  .name { font-family: var(--serif-ko); font-size: var(--step-1); }
+  .count { font-size: 13px; color: var(--mist); font-variant-numeric: tabular-nums; }
+
+  /* positioned mode, switched on by the script */
+  .map.on { height: 840px; }
+  .map.on canvas { display: block; }
+  .map.on ul { position: absolute; inset: 0; padding: 0; display: block; pointer-events: none; }
+  .map.on li { display: contents; }
+  .map.on a { position: absolute; display: block; pointer-events: auto; border-radius: 50%; }
+  .map.on a:focus-visible { outline: 1px dashed var(--lime); outline-offset: 6px; }
+  .map.on .name {
+    position: absolute; left: 50%; top: calc(100% + 6px); transform: translateX(-50%);
+    white-space: nowrap; font-size: 18px; color: var(--fog); transition: color .3s;
+    display: flex; gap: 8px; align-items: baseline;
+  }
+  .map.on .count { position: static; font-size: 12px; }
+  .map.on a:hover .name, .map.on a:focus-visible .name { color: var(--lime); }
+  @media (max-width: 700px) { .map.on { height: 1300px; } }
+</style>
+
+<script>
+  const map = document.querySelector<HTMLElement>('[data-map]');
+  if (map) {
+    map.classList.add('on');
+    const canvas = map.querySelector('canvas')!;
+    const ctx = canvas.getContext('2d')!;
+    const anchors = [...map.querySelectorAll<HTMLAnchorElement>('a')];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    type V = [number, number, number];
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+    // --- solids ------------------------------------------------------
+    const PHI = (1 + Math.sqrt(5)) / 2;
+    const edgesByDist = (vs: V[], d: number) => {
+      const e: [number, number][] = [];
+      for (let i = 0; i < vs.length; i++) for (let j = i + 1; j < vs.length; j++) {
+        const l = Math.hypot(vs[i][0] - vs[j][0], vs[i][1] - vs[j][1], vs[i][2] - vs[j][2]);
+        if (Math.abs(l - d) < 0.05) e.push([i, j]);
+      }
+      return e;
+    };
+    const norm = (vs: V[]) => {
+      const m = Math.max(...vs.map((v) => Math.hypot(...v)));
+      return vs.map((v) => v.map((c) => c / m) as V);
+    };
+    function solid(name: string): { v: V[]; e: [number, number][] } {
+      if (name === 'cube') {
+        const v: V[] = [];
+        for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) v.push([x, y, z]);
+        return { v: norm(v), e: edgesByDist(v, 2) };
+      }
+      if (name === 'octa') {
+        const v: V[] = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+        return { v, e: edgesByDist(v, Math.SQRT2) };
+      }
+      if (name === 'star') {
+        const a: V[] = [[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]];
+        const v = [...a, ...a.map((p) => p.map((c) => -c) as V)];
+        const e: [number, number][] = [];
+        for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) { e.push([i, j]); e.push([i + 4, j + 4]); }
+        return { v: norm(v), e };
+      }
+      if (name === 'icosa') {
+        const v: V[] = [];
+        for (const s of [-1, 1]) for (const t of [-1, 1]) v.push([0, s, t * PHI], [s, t * PHI, 0], [t * PHI, 0, s]);
+        return { v: norm(v), e: edgesByDist(v, 2).length ? edgesByDist(norm(v), 2 / Math.hypot(1, PHI)) : [] };
+      }
+      if (name === 'prism') {
+        const v: V[] = [];
+        for (const z of [-0.8, 0.8]) for (let k = 0; k < 3; k++) {
+          const a = Math.PI / 2 + (k * 2 * Math.PI) / 3; v.push([Math.cos(a), Math.sin(a), z]);
+        }
+        return { v: norm(v), e: [[0,1],[1,2],[2,0],[3,4],[4,5],[5,3],[0,3],[1,4],[2,5]] };
+      }
+      if (name === 'net') {
+        const v: V[] = [];
+        while (v.length < 15) {
+          const p: V = [rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1];
+          if (Math.hypot(...p) <= 1) v.push(p);
+        }
+        const e: [number, number][] = [];
+        v.forEach((p, i) => {
+          v.map((q, j) => [j, Math.hypot(p[0]-q[0], p[1]-q[1], p[2]-q[2])] as const)
+            .filter(([j]) => j !== i).sort((a, b) => a[1] - b[1]).slice(0, 2)
+            .forEach(([j]) => { if (!e.some(([a, b]) => (a === j && b === i))) e.push([i, j]); });
+        });
+        return { v: norm(v), e };
+      }
+      // sphere: points on a fibonacci sphere, joined in one ring
+      const v: V[] = [];
+      const n = 24;
+      for (let i = 0; i < n; i++) {
+        const y = 1 - (2 * (i + 0.5)) / n, r = Math.sqrt(1 - y * y), a = i * Math.PI * (3 - Math.sqrt(5));
+        v.push([Math.cos(a) * r, y, Math.sin(a) * r]);
+      }
+      return { v, e: v.map((_, i) => [i, (i + 1) % n] as [number, number]) };
+    }
+
+    // --- clusters ----------------------------------------------------
+    // Particles are stored relative to the (moving) vertices, so the solid can breathe and sag.
+    type Dust = { b: number; o: V; ph: number };
+    type Dot = { p: number; q: number; t: number; ph: number };
+    const clusters = anchors.map((a, i) => {
+      const { v, e } = solid(a.dataset.shape || 'sphere');
+      const count = Number(a.dataset.count || 0);
+      const dust: Dust[] = [];
+      const nd = Math.min(1100, 320 + count * 150);
+      for (let k = 0; k < nd; k++) {
+        const near = rnd() < 0.7;
+        const s = near ? 0.3 : 0.85;
+        dust.push({ b: near ? (rnd() * v.length) | 0 : -1, o: [(rnd() * 2 - 1) * s, (rnd() * 2 - 1) * s, (rnd() * 2 - 1) * s], ph: rnd() * 6.28 });
+      }
+      const dots: Dot[] = [];
+      e.forEach(([p, q]) => {
+        const a1 = v[p], b1 = v[q];
+        const l = Math.hypot(a1[0]-b1[0], a1[1]-b1[1], a1[2]-b1[2]);
+        const steps = Math.max(6, Math.round(l / 0.045));
+        const ph = rnd() * 6.28;
+        for (let k = 0; k <= steps; k++) dots.push({ p, q, t: k / steps, ph });
+      });
+      const vph = v.map(() => rnd() * 6.28);
+      const n = dust.length + dots.length + v.length;
+      return {
+        a, v, vph, dust, dots, live: v.map(() => [0, 0, 0] as V),
+        dx: new Float32Array(n), dy: new Float32Array(n),
+        phase: rnd() * 6.28, tilt: 0.3 + rnd() * 0.5, spin: 0, boost: 0, x: 0, y: 0, r: 60,
+      };
+    });
+
+    // long stray lines leaving the frame, as in a tracking overlay
+    const strays = clusters.flatMap((_, i) => (i % 2 ? [] : [{ i, ang: rnd() * 6.28 }]));
+    const links: [number, number][] = [[0,1],[1,2],[0,3],[1,3],[2,4],[3,4],[3,5],[4,5]];
+
+    let W = 0, H = 0, active = -1;
+    function layout() {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      W = map!.clientWidth; H = map!.clientHeight;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const narrow = W < 700;
+      const desk = [[.17,.17],[.5,.12],[.83,.22],[.32,.56],[.7,.53],[.5,.88]];
+      clusters.forEach((c, i) => {
+        const [fx, fy] = narrow ? [i % 2 ? .66 : .34, (i + 0.5) / clusters.length] : desk[i % desk.length];
+        c.x = fx * W; c.y = fy * H;
+        c.r = (narrow ? 64 : 72) * (i === 0 ? 1.15 : 1);
+        const bw = c.r * 2.3, bh = c.r * 2.3;
+        Object.assign(c.a.style, { left: `${c.x - bw / 2}px`, top: `${c.y - bh / 2}px`, width: `${bw}px`, height: `${bh}px` });
+      });
+    }
+
+    function project(p: V, ry: number, rx: number) {
+      const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
+      const x = p[0] * cy + p[2] * sy, z0 = -p[0] * sy + p[2] * cy;
+      const y = p[1] * cx - z0 * sx, z = p[1] * sx + z0 * cx;
+      const f = 3.2 / (z + 3.2);
+      return [x * f, y * f, f] as const;
+    }
+
+    function draw(t: number, dt: number) {
+      ctx.clearRect(0, 0, W, H);
+      // connections
+      ctx.setLineDash([1, 5]);
+      ctx.lineWidth = 1;
+      for (const [i, j] of links) {
+        const a = clusters[i], b = clusters[j];
+        if (!a || !b) continue;
+        const hot = i === active || j === active;
+        ctx.strokeStyle = hot ? 'rgba(228,232,191,.6)' : 'rgba(199,213,210,.16)';
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(199,213,210,.07)';
+      for (const s of strays) {
+        const c = clusters[s.i];
+        ctx.beginPath(); ctx.moveTo(c.x, c.y);
+        ctx.lineTo(c.x + Math.cos(s.ang) * 2000, c.y + Math.sin(s.ang) * 2000); ctx.stroke();
+      }
+
+      const RAD = W < 700 ? 90 : 130;
+      push *= 0.9;
+      clusters.forEach((c, i) => {
+        const target = i === active ? 1 : 0;
+        c.boost += (target - c.boost) * Math.min(1, dt * 6);
+        c.spin += dt * (0.22 + c.boost * 1.1);
+        const ry = c.phase + c.spin, rx = c.tilt + Math.sin(t * 0.3 + c.phase) * 0.15;
+        const R = c.r * (1 + c.boost * 0.12);
+        const lit = 0.55 + c.boost * 0.45;
+
+        // breathing vertices
+        c.v.forEach((p, k) => {
+          const ph = c.vph[k], sc = 1 + 0.2 * Math.sin(t * 0.9 + ph);
+          c.live[k] = [
+            p[0] * sc + 0.14 * Math.sin(t * 0.7 + ph * 2),
+            p[1] * sc + 0.14 * Math.cos(t * 0.8 + ph * 3),
+            p[2] * sc + 0.14 * Math.sin(t * 0.6 + ph),
+          ];
+        });
+
+        let idx = 0;
+        // each particle: project, then add a scatter offset that springs back
+        const plot = (p: V) => {
+          const [x, y, f] = project(p, ry, rx);
+          let sx = c.x + x * R, sy = c.y + y * R;
+          const ddx = sx - mx, ddy = sy - my, d = Math.hypot(ddx, ddy);
+          if (d < RAD && push > 0.02) {
+            const w = 1 - d / RAD, k = w * w * push * 18;
+            c.dx[idx] += (ddx / (d || 1)) * k + (rnd() - 0.5) * k;
+            c.dy[idx] += (ddy / (d || 1)) * k + (rnd() - 0.5) * k;
+          }
+          c.dx[idx] *= 0.955; c.dy[idx] *= 0.955;
+          sx += c.dx[idx]; sy += c.dy[idx]; idx++;
+          return [sx, sy, f] as const;
+        };
+
+        for (const q of c.dust) {
+          const base = q.b < 0 ? [0, 0, 0] : c.live[q.b];
+          const sw = 1 + 0.25 * Math.sin(t * 1.1 + q.ph);
+          const [sx, sy, f] = plot([(base[0] + q.o[0] * sw) * 0.85, (base[1] + q.o[1] * sw) * 0.85, (base[2] + q.o[2] * sw) * 0.85]);
+          ctx.fillStyle = `rgba(199,213,210,${(0.3 + (f - 0.8) * 0.9) * lit})`;
+          ctx.fillRect(sx, sy, 1.6, 1.6);
+        }
+        ctx.fillStyle = `rgba(228,232,191,${0.5 * lit})`;
+        for (const q of c.dots) {
+          const A = c.live[q.p], B = c.live[q.q], u = q.t, sag = Math.sin(Math.PI * u) * 0.22;
+          const [sx, sy] = plot([
+            A[0] + (B[0] - A[0]) * u + sag * Math.sin(t * 1.1 + q.ph),
+            A[1] + (B[1] - A[1]) * u + sag * Math.cos(t * 0.9 + q.ph * 1.7),
+            A[2] + (B[2] - A[2]) * u + sag * Math.sin(t * 1.3 + q.ph * 2.3),
+          ]);
+          ctx.fillRect(sx - 0.6, sy - 0.6, 1.2, 1.2);
+        }
+        for (const p of c.live) {
+          const [px, py, f] = plot(p);
+          ctx.fillStyle = `rgba(228,232,191,${0.12 * lit})`;
+          ctx.beginPath(); ctx.arc(px, py, 6 * f, 0, 6.29); ctx.fill();
+          ctx.fillStyle = `rgba(244,246,228,${0.95 * lit})`;
+          ctx.beginPath(); ctx.arc(px, py, 1.9 * f, 0, 6.29); ctx.fill();
+        }
+      });
+    }
+
+    let mx = -9999, my = -9999, push = 0;
+    map.addEventListener('pointermove', (ev) => {
+      const r = map!.getBoundingClientRect();
+      mx = ev.clientX - r.left; my = ev.clientY - r.top; push = 1;
+    });
+    map.addEventListener('pointerleave', () => { mx = my = -9999; });
+
+    anchors.forEach((a, i) => {
+      const on = () => { active = i; if (reduce) draw(0, 1); };
+      const off = () => { if (active === i) active = -1; if (reduce) draw(0, 1); };
+      a.addEventListener('pointerenter', on); a.addEventListener('focus', on);
+      a.addEventListener('pointerleave', off); a.addEventListener('blur', off);
+    });
+
+    layout();
+    new ResizeObserver(() => { layout(); if (reduce) draw(0, 1); }).observe(map);
+    if (reduce) draw(0, 1);
+    else {
+      let visible = true, prev = performance.now();
+      new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(map);
+      const loop = (now: number) => {
+        requestAnimationFrame(loop);
+        const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+        if (visible) draw(now / 1000, dt);
+      };
+      requestAnimationFrame(loop);
+    }
+  }
+</script>

@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import { links } from '../data/site';
+const outside = links.filter((l) => l.href.startsWith('http'));
+---
+<Base title="소개">
+  <main class="wrap">
+    <header class="head">
+      <h1>신유진</h1>
+      <p class="lede">이화여자대학교 사이버보안학과</p>
+    </header>
+
+    <dl class="facts">
+      <div>
+        <dt>관심 있는 것</dt>
+        <dd>
+          <ul>
+            <li>정보보안 연구, 취약점 분석</li>
+            <li>AI 보안</li>
+            <li>리버싱, 포너블, CTF</li>
+            <li>웹 보안, 보안 컨설팅</li>
+          </ul>
+        </dd>
+      </div>
+      <div>
+        <dt>하고 있는 것</dt>
+        <dd>
+          <ul>
+            <li>Knights Frontier 3기</li>
+            <li>KISA 화이트햇스쿨 4기 <span class="when">2026.06 – 2026.12</span></li>
+            <li>보안 동아리 EVI$ION <span class="when">2025.09 –</span></li>
+
+          </ul>
+        </dd>
+      </div>
+      <div>
+        <dt>해낸 것</dt>
+        <dd>
+          <ul>
+            <li><a href="/posts/continue-cve/">Continue(VS Code AI 코딩 확장) CVE 5건</a> <span class="when">2026.11</span></li>
+            <li><a href="/posts/agentic-coding-trust-boundary/">논문 1편 집필 (화이트햇스쿨 4기 팀 9인 공저, 심사 중)</a> <span class="when">2026.10</span></li>
+          </ul>
+        </dd>
+      </div>
+    </dl>
+
+    <ul class="out">
+      {outside.map((l) => <li><a href={l.href} target="_blank" rel="noopener">{l.label}</a></li>)}
+    </ul>
+  </main>
+</Base>
+
+<style>
+  .head { padding: 70px 0 56px; }
+  h1 { color: var(--ink); font-family: var(--serif-ko); font-weight: 700; font-size: clamp(40px, 6.4vw, 68px); line-height: 1.2; margin: 0 0 12px; letter-spacing: -.02em; }
+  .lede { font-family: var(--serif-ko); font-size: var(--step-1); margin: 0; color: var(--sea); }
+  .facts { margin: 0; border-top: 1px solid var(--line); }
+  .facts > div { display: grid; grid-template-columns: 11em minmax(0, 1fr); gap: 8px 32px; padding: 26px 0; border-bottom: 1px solid var(--line); }
+  dt { color: var(--sea); font-size: 15px; padding-top: 3px; }
+  dd { margin: 0; max-width: 62ch; }
+  ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .when { color: var(--mist); font-size: 14px; margin-left: 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .out { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 36px; }
+  @media (max-width: 640px) { .facts > div { grid-template-columns: 1fr; } }
+</style>

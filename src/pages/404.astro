@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+const quokka = String.raw`
+        .--.      .--.
+       ( () )----( () )
+        '-'        '-'
+        /   .    .   \
+       |    o    o    |
+       |      __      |
+        \    '--'    /
+         '-.______.-'
+        /  |      |  \
+       (___|      |___)
+           '------'
+`;
+---
+<Base title="길을 잃었어요">
+  <main class="wrap lost">
+    <pre aria-hidden="true">{quokka}</pre>
+    <h1>여기는 아무것도 없어요</h1>
+    <p>주소가 바뀌었거나 지워진 글이에요. <a href="/">처음으로 돌아가기</a></p>
+  </main>
+</Base>
+<style>
+  .lost { padding-block: 80px 20px; }
+  pre { font-family: var(--mono); font-size: 15px; line-height: 1.25; color: var(--sea); margin: 0 0 30px; }
+  h1 { font-family: var(--serif-ko); font-size: var(--step-3); margin: 0 0 12px; }
+  p { font-family: var(--serif-ko); font-size: var(--step-1); margin: 0; }
+</style>

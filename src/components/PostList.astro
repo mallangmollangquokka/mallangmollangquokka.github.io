@@ -1,0 +1,34 @@
+---
+import { categoryName, fmtDate } from '../data/site';
+interface Props { posts: any[]; showCategory?: boolean }
+const { posts, showCategory = true } = Astro.props;
+---
+<ol class:list={["log", { nocat: !showCategory }]}>
+  {posts.map((p) => (
+    <li>
+      <time datetime={p.data.date.toISOString()}>{fmtDate(p.data.date)}</time>
+      {showCategory && <a class="cat" href={`/category/${p.data.category}/`}>{categoryName(p.data.category)}</a>}
+      <a class="title" href={`/posts/${p.id}/`}>{p.data.title}</a>
+      {p.data.summary && <p class="sum">{p.data.summary}</p>}
+    </li>
+  ))}
+</ol>
+
+<style>
+  .log { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  li {
+    display: grid; grid-template-columns: 7.5em 9.5em minmax(0, 1fr); column-gap: 24px; row-gap: 2px;
+    padding: 18px 0; border-bottom: 1px solid var(--line); align-items: baseline;
+  }
+  time { font-variant-numeric: tabular-nums; color: var(--sea); font-size: 15px; }
+  .cat { font-size: 15px; color: var(--mist); text-decoration: none; }
+  .cat:hover { color: var(--lime); }
+  .title { grid-column: -2; font-family: var(--serif-ko); font-weight: 700; font-size: var(--step-1); color: var(--ink); text-decoration: none; line-height: 1.45; }
+  .title:hover { text-decoration: underline; }
+  .sum { grid-column: -2; margin: 4px 0 0; color: var(--sea); font-size: 15px; max-width: 60ch; }
+  .nocat li { grid-template-columns: 7.5em minmax(0, 1fr); }
+  @media (max-width: 720px) {
+    li, .nocat li { grid-template-columns: auto 1fr; }
+    .title, .sum { grid-column: 1 / -1; }
+  }
+</style>

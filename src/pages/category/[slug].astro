@@ -1,0 +1,35 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { categories } from '../../data/site';
+
+export function getStaticPaths() {
+  return categories.map((c) => ({ params: { slug: c.slug }, props: { cat: c } }));
+}
+const { cat } = Astro.props;
+const posts = (await getCollection('posts', (p) => !p.data.draft && p.data.category === cat.slug))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+<Base title={cat.name} description={cat.note || cat.name}>
+  <main class="wrap">
+    <header class="head">
+      <h1>{cat.name}</h1>
+      {cat.note && <p>{cat.note}</p>}
+    </header>
+    {posts.length > 0
+      ? <PostList posts={posts} showCategory={false} />
+      : <p class="empty">아직 올린 글이 없어요. 첫 글이 올라오면 여기에 쌓입니다.</p>}
+    <nav class="others" aria-label="다른 카테고리">
+      {categories.filter((c) => c.slug !== cat.slug).map((c) => <a href={`/category/${c.slug}/`}>{c.name}</a>)}
+    </nav>
+  </main>
+</Base>
+
+<style>
+  .head { padding: 70px 0 48px; }
+  h1 { color: var(--ink); font-family: var(--serif-ko); font-weight: 700; font-size: clamp(40px, 7vw, 76px); line-height: 1.15; margin: 0 0 14px; letter-spacing: -.02em; }
+  .head p { margin: 0; font-family: var(--serif-ko); font-size: var(--step-1); color: var(--sea); }
+  .empty { font-family: var(--serif-ko); font-size: var(--step-1); color: var(--sea); padding: 28px 0; border-block: 1px solid var(--line); margin: 0; }
+  .others { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 80px; font-size: 15px; }
+</style>

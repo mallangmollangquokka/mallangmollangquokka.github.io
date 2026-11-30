@@ -1,0 +1,59 @@
+---
+import '../styles/global.css';
+import { links } from '../data/site';
+
+interface Props { title?: string; description?: string; overHero?: boolean; hideBrand?: boolean }
+const { title, description = '신유진(mallangquokka)의 보안 공부 기록. 취약점 분석, CTF, AI 보안.', overHero = false, hideBrand = false } = Astro.props;
+const fullTitle = title ? `${title} | Quokka's Nest` : "Quokka's Nest";
+const path = Astro.url.pathname;
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta name="theme-color" content="#16292d" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+</head>
+<body>
+  {!hideBrand && (
+    <header class:list={['top', { over: overHero }]}>
+      <a class="home" href="/">Quokka's Nest</a>
+    </header>
+  )}
+
+  <slot />
+
+  <footer class="foot">
+    <ul class="out">
+      {links.map((l) => <li><a href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined} rel="noopener">{l.label}</a></li>)}
+    </ul>
+    <p class="small">© {year} 신유진 (mallangquokka)</p>
+  </footer>
+</body>
+</html>
+
+<style>
+  .top { position: relative; z-index: 10; padding: 22px var(--gutter); }
+  .top.over { position: absolute; inset: 0 0 auto; }
+  .home { color: var(--lime); text-decoration: none; font-family: var(--serif-en); font-style: italic; font-size: 22px; }
+
+  .foot {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px 32px;
+    max-width: 1240px; margin: 110px auto 0; padding: 26px var(--gutter) 40px;
+    border-top: 1px solid var(--line); font-size: 14px;
+  }
+  .out { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; }
+  .out a { color: var(--fog); text-decoration-color: var(--line); }
+  .out a:hover { color: var(--lime); text-decoration-color: currentColor; }
+  .small { margin: 0; color: var(--mist); font-size: 13px; }
+</style>

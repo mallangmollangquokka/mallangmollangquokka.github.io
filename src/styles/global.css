@@ -1,0 +1,57 @@
+:root {
+  --abyss: #16292d;   /* page */
+  --deep: #10201f;    /* code, wells */
+  --sea: #9fbcbb;     /* secondary text */
+  --mist: #6f9599;    /* quiet text */
+  --fog: #c7d5d2;     /* body text */
+  --haze: #22393d;    /* raised surfaces */
+  --lime: #e4e8bf;    /* titles, links, active */
+  --ink: #dfe7e3;     /* strong text */
+  --line: rgba(199,213,210,.18);
+
+  --serif-en: 'Instrument Serif', 'Gowun Batang', serif;
+  --serif-ko: 'Gowun Batang', 'Nanum Myeongjo', serif;
+  --sans: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --step--1: 14px;
+  --step-0: 17px;
+  --step-1: 21px;
+  --step-2: 28px;
+  --step-3: 40px;
+
+  --gutter: clamp(20px, 5vw, 64px);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--abyss);
+  color: var(--fog);
+  font-family: var(--sans);
+  font-size: var(--step-0);
+  line-height: 1.65;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+/* film grain over everything */
+body::after {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 50;
+  opacity: .1; mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .78 0 0 0 0 .84 0 0 0 0 .82 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+a { color: var(--lime); text-underline-offset: .22em; text-decoration-thickness: 1px; }
+a:hover { color: #f4f6e4; }
+:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; border-radius: 2px; }
+
+::selection { background: var(--lime); color: var(--abyss); }
+
+.wrap { max-width: 1240px; margin: 0 auto; padding-inline: var(--gutter); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

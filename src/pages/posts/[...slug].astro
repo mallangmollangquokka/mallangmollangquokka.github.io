@@ -1,0 +1,73 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { categoryName, fmtDate } from '../../data/site';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', (p) => !p.data.draft);
+  return posts.map((p) => ({ params: { slug: p.id }, props: { post: p } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+<Base title={post.data.title} description={post.data.summary}>
+  <main class="wrap">
+    <article>
+      <header class="head">
+        <a class="cat" href={`/category/${post.data.category}/`}>{categoryName(post.data.category)}</a>
+        <h1>{post.data.title}</h1>
+        <p class="meta"><time datetime={post.data.date.toISOString()}>{fmtDate(post.data.date)}</time></p>
+        {post.data.repo && <p class="repo"><a href={post.data.repo} target="_blank" rel="noopener">GitHub 저장소 열기</a></p>}
+        {post.data.links.length > 0 && (
+          <nav class="more" aria-label="자세히 보기">
+            <span>자세히 보기</span>
+            <ul>{post.data.links.map((l) => <li><a href={l.href} target="_blank" rel="noopener">{l.label}</a></li>)}</ul>
+          </nav>
+        )}
+      </header>
+      <div class="prose"><Content /></div>
+      {post.data.tags.length > 0 && (
+        <p class="tags">{post.data.tags.map((t) => <span>#{t}</span>)}</p>
+      )}
+    </article>
+  </main>
+</Base>
+
+<style>
+  article { max-width: 720px; }
+  .head { padding: 64px 0 44px; border-bottom: 1px solid var(--line); margin-bottom: 40px; }
+  .cat { font-size: 15px; }
+  h1 { color: var(--ink); font-family: var(--serif-ko); font-weight: 700; font-size: clamp(30px, 5vw, 48px); line-height: 1.3; margin: 12px 0 16px; letter-spacing: -.02em; }
+  .meta { margin: 0; color: var(--sea); font-size: 15px; font-variant-numeric: tabular-nums; }
+  .repo { margin: 14px 0 0; font-size: 15px; }
+  .more { margin: 18px 0 0; font-size: 15px; display: grid; gap: 6px; }
+  .more span { color: var(--mist); }
+  .more ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 56px; color: var(--mist); font-size: 15px; }
+
+  .prose { font-family: var(--serif-ko); font-size: 18px; line-height: 1.9; color: var(--fog); }
+  .prose :global(h2), .prose :global(h3), .prose :global(strong) { color: var(--ink); }
+  .prose :global(h2) { font-size: 26px; line-height: 1.4; margin: 2.2em 0 .6em; }
+  .prose :global(h3) { font-size: 21px; margin: 1.8em 0 .5em; }
+  .prose :global(p), .prose :global(ul), .prose :global(ol) { margin: 0 0 1.1em; }
+  .prose :global(li) { margin-bottom: .3em; }
+  .prose :global(li::marker) { color: var(--mist); }
+  .prose :global(strong) { font-weight: 700; }
+  .prose :global(:not(pre) > code) {
+    font-family: var(--mono); font-size: .82em; background: var(--haze); padding: .12em .4em; border-radius: 4px;
+  }
+  .prose :global(pre) {
+    font-size: 14.5px; line-height: 1.65; padding: 20px 22px; border-radius: 10px; overflow-x: auto;
+    background: var(--deep) !important; border: 1px solid var(--line); margin: 0 0 1.4em;
+  }
+  .prose :global(pre code) { font-family: var(--mono); }
+  .prose :global(table) { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: 15px; margin: 0 0 1.4em; display: block; overflow-x: auto; }
+  .prose :global(th), .prose :global(td) { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .prose :global(th) { font-weight: 600; color: var(--sea); white-space: nowrap; }
+  .prose :global(td:first-child) { white-space: nowrap; }
+  .prose :global(img) { display: block; max-width: 100%; height: auto; margin: 1.4em 0 .4em; border-radius: 8px; border: 1px solid var(--line); }
+  .prose :global(img + em), .prose :global(p > em:only-child) { display: block; color: var(--mist); font-size: 14px; font-style: normal; margin-bottom: 1.6em; }
+  .prose :global(blockquote) { margin: 0 0 1.2em; padding-left: 18px; border-left: 2px solid var(--mist); color: var(--sea); }
+  .prose :global(img) { max-width: 100%; height: auto; border-radius: 8px; }
+  .prose :global(hr) { border: 0; border-top: 1px solid var(--line); margin: 2.4em 0; }
+</style>
