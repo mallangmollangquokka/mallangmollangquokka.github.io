@@ -21,6 +21,8 @@ links:
 | 유형 | Path Traversal (CWE-22), 권한 검사 우회 (CWE-863) |
 | 영향 | 작업 폴더 밖 파일 읽기, 심볼릭 링크를 통한 바깥 파일 덮어쓰기 |
 | CVE | [CVE-2026-142485](https://vuldb.com/vuln/447951) |
+| 공식 심각도 | CVSS 3.1 4.3 Medium, CVSS 4.0 5.3 Medium (VulDB 부여) |
+| 영향 버전 | 0.34.77 이하 (VulDB 기준) |
 
 ## 1. 타겟 선정
 
@@ -99,6 +101,6 @@ PoC는 함수 단위로 재현한 것이고, 실행 중인 Letta 인스턴스에
 - SECURITY.md에 적힌 support@letta.com으로 비공개 제보, 응답 없음
 - 2026년 12월 3일: VulDB에 제보, CVE-2026-142485 배정 ("vendor was contacted early … did not respond")
 
-CVSS는 보고서에서 읽기 7.7(`AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N`), 쓰기 8.3으로 제시했다. 최종 점수는 VulDB가 정한다.
+CVSS는 보고서에서 읽기 7.7(`AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N`), 쓰기 8.3으로 제시했다. VulDB는 읽기 영향만 반영해 CVSS 3.1 4.3(`AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N`), CVSS 4.0 5.3으로 Medium을 부여했다.
 
 Continue 때와 원인이 비슷한데, 둘 다 경로를 검사하는 쪽과 파일을 여는 쪽의 기준이 달라서 생긴 문제다.
