@@ -13,14 +13,14 @@ links:
     href: https://mallangmollangquokka.github.io/posts/letta-code-cve/
 ---
 
-AI 코드 편집기 Cursor의 데스크톱 앱 3.23.23에서, 내장 브라우저가 어떤 사이트에든 카메라, 마이크, 위치, 알림 권한을 확인 창 없이 주는 문제를 찾았다. Cursor 보안팀에 제보했고 이미 접수된 건이라 duplicate로 끝났다.
+AI 코드 편집기 Cursor의 데스크톱 앱 3.23.23에서, 내장 브라우저가 어떤 사이트에든 카메라, 마이크, 위치, 알림 권한을 확인 창 없이 주는 문제를 찾았다. HackerOne의 Cursor 프로그램에 제보했고, 먼저 접수된 제보와 같은 건이라 duplicate로 끝났다.
 
 | 항목 | 내용 |
 |---|---|
 | 대상 | Cursor 데스크톱 3.23.23 (VS Code 1.128.0 기반), Windows 11 |
 | 구성 요소 | 에이전트 창의 내장 브라우저 (Electron) |
 | 유형 | 권한 요청 처리에서 출처 검사 누락 |
-| 결과 | duplicate |
+| 제보 | HackerOne #4094452, duplicate (#3872671) |
 
 ## 1. 타겟 선정
 
@@ -103,5 +103,10 @@ CVSS는 6.5(`AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:N`)로 제시했다.
 
 ## 7. 제보
 
-- 2026년 10월: security-reports@cursor.com으로 보고서, PoC 서버 코드, 영상 3개(Cursor 8799, Edge 비교, Cursor 8801) 제출
-- 결과: duplicate (먼저 접수된 제보가 있었음)
+- 2026년 10월 7일: HackerOne의 Cursor 프로그램에 보고서, PoC 서버 코드, 영상 3개(Cursor 8799, Edge 비교, Cursor 8801) 제출 (#4094452)
+- 같은 날 50분 뒤: 먼저 접수된 #3872671과 같은 문제라며 duplicate로 종료
+
+![HackerOne duplicate 처리 답변](/images/posts/cursor-hackerone-duplicate.png)
+*카메라, 마이크, 위치, 알림 권한을 출처별 확인 없이 허용한다는 내용과 PoC 동작이 이전 제보와 같다는 답변*
+
+답변에 내 PoC의 `getUserMedia()`, 위치 조회, 카메라 LED 내용이 이전 제보와 같다고 적혀 있어서, 분석한 내용 자체는 맞았다. 다른 사람이 먼저 찾은 건이었다.
