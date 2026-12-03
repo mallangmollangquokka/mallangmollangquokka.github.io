@@ -23,7 +23,7 @@ links:
 
 | 분야 | 글 |
 |---|---|
-| 취약점 제보 | Continue CVE 5건, WordPress 플러그인 Patchstack 제보, Log4Shell 재현 |
+| 취약점 제보 | Continue CVE 5건, Letta Code CVE 1건, WordPress 플러그인 Patchstack 제보, Log4Shell 재현 |
 | 워게임, CTF | Space_Alone 1~7장, 웹 워게임, 필터 우회, 리버싱 입문, KISIA 예선 |
 | 개발 | 패킷 스니퍼, AST 복원기, SSL Pinning, 중고거래 플랫폼 보안 재구현 |
 | 논문 | 에이전틱 코딩 도구 신뢰 경계 분석 (심사 중) |

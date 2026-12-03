@@ -6,7 +6,7 @@ import IndexMap from '../components/IndexMap.astro';
 import { categories } from '../data/site';
 
 const posts = await getCollection('posts', (p) => !p.data.draft);
-const cveHref = '/posts/continue-cve/';
+const cveHref = '/category/bugbounty/';
 const shapes: Record<string, string> = { dev: 'cube', ctf: 'octa', bugbounty: 'star', docs: 'icosa', paper: 'net', cert: 'prism' };
 const items = [
   ...categories.map((c) => ({
@@ -24,7 +24,7 @@ const items = [
         <p class="name"><a href="/about/">신유진</a></p>
         <p>이화여자대학교 사이버보안학과</p>
         <p class="focus">정보보안 연구, 취약점 분석, CTF, AI 프로젝트</p>
-        <p class="rec"><a href={cveHref}>AI CVE 5건</a><a href="/posts/agentic-coding-trust-boundary/">논문 1편 집필</a></p>
+        <p class="rec"><a href={cveHref}>AI CVE 6건</a><a href="/posts/agentic-coding-trust-boundary/">논문 1편 집필</a></p>
       </div>
     </div>
   </section>
