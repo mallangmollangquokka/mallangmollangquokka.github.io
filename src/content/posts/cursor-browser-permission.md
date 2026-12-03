@@ -1,6 +1,6 @@
 ---
 title: "Cursor 내장 브라우저 권한 자동 허용 분석"
-date: 2026-10-08
+date: 2026-12-03
 category: bugbounty
 tags: [cursor, electron, closed-source, privacy, ai-security]
 summary: 소스가 공개되지 않은 Cursor 3.23.23 데스크톱 앱에서 내장 브라우저가 모든 사이트에 카메라, 마이크, 위치 권한을 확인 없이 주는 문제를 분석하고 제보했다. 결과는 duplicate.
@@ -103,8 +103,8 @@ CVSS는 6.5(`AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:N`)로 제시했다.
 
 ## 7. 제보
 
-- 2026년 10월 7일: HackerOne의 Cursor 프로그램에 보고서, PoC 서버 코드, 영상 3개(Cursor 8799, Edge 비교, Cursor 8801) 제출 (#4094452)
-- 같은 날 50분 뒤: 먼저 접수된 #3872671과 같은 문제라며 duplicate로 종료
+- HackerOne의 Cursor 프로그램에 보고서, PoC 서버 코드, 영상 3개(Cursor 8799, Edge 비교, Cursor 8801) 제출 (#4094452)
+- 먼저 접수된 #3872671과 같은 문제라며 duplicate로 종료
 
 ![HackerOne duplicate 처리 답변](/images/posts/cursor-hackerone-duplicate.png)
 *카메라, 마이크, 위치, 알림 권한을 출처별 확인 없이 허용한다는 내용과 PoC 동작이 이전 제보와 같다는 답변*
